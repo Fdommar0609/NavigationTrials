@@ -225,11 +225,34 @@ namespace YourNamespaceHere
             Play(stateHit, true);
         }
 
-        public void Die()
+        /// <summary>
+        /// Bloquea el control del jugador. Si playAnimation es false (p. ej. al caer a un agujero)
+        /// no se reproduce la animación de muerte y se mantiene la pose actual.
+        /// </summary>
+        public void Die(bool playAnimation = true)
         {
             if (isDead) return;
             isDead = true;
-            Play(stateDeath, true);
+            if (playAnimation) Play(stateDeath, true);
+        }
+
+        /// <summary>
+        /// Devuelve el control al jugador y reinicia velocidades y temporizadores.
+        /// Llamar después de recolocar al personaje.
+        /// </summary>
+        public void Revive()
+        {
+            isDead = false;
+            horizontalVelocity = Vector3.zero;
+            verticalVelocity = 0f;
+            coyoteCounter = 0f;
+            jumpBufferCounter = 0f;
+            jumpStartTimer = 0f;
+            landingTimer = 0f;
+            attackTimer = 0f;
+            hitTimer = 0f;
+            wasGrounded = true; // evita que se reproduzca la animación de aterrizaje
+            Play(stateIdle, true);
         }
     }
 }
