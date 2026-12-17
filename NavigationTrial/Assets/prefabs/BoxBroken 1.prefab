@@ -253,3 +253,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a3d94c793151424283969a7d58715ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::box
+  fuerzaExplosion: 40
+  radioExplosion: 1
+  tiempoVidaTrozos: 2.5
