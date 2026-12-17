@@ -18,6 +18,7 @@ public class Box : MonoBehaviour
     [Tooltip("Arrastra aquí el prefab BoxBroken 1")]
     public GameObject prefabCajaRota;
     public AudioClip sonidoRotura;
+    [SerializeField] private BridgeMovement puente;
 
 
     private bool estaRota = false;
@@ -75,6 +76,10 @@ public class Box : MonoBehaviour
 
     private void RomperCaja()
     {
+        if (puente != null)
+        {
+            puente.ActivarPuente();
+        }
         estaRota = true;
 
         // 1. Instanciar la caja rota en la misma posición y rotación
