@@ -1,12 +1,12 @@
 using System.Collections;
 using UnityEngine;
-using Unity.AI.Navigation; // Obligatorio para AI Navigation 2.0
+using Unity.AI.Navigation;
 
 public class BridgeMovement : MonoBehaviour
 {
     [Header("Movimiento del Puente")]
-    [Tooltip("Pon aquí la rotación que anotaste cuando el puente estaba plano.")]
-    [SerializeField] private Vector3 rotacionFinal = Vector3.zero;
+    [Tooltip("Grados que gira el puente al caer. Ej: (90, 0, 0) o (-90, 0, 0). Si va al revés, cámbiale el signo.")]
+    [SerializeField] private Vector3 anguloDeGiro = new Vector3(90f, 0f, 0f);
     [Tooltip("Velocidad a la que baja el puente (grados por segundo).")]
     [SerializeField] private float velocidadCaida = 90f;
 
@@ -25,26 +25,24 @@ public class BridgeMovement : MonoBehaviour
 
     private IEnumerator BajarYHornear()
     {
-        Quaternion objetivo = Quaternion.Euler(rotacionFinal);
+        // Calcula la rotación objetivo sumando el ángulo a la rotación local actual
+        Quaternion objetivo = transform.localRotation * Quaternion.Euler(anguloDeGiro);
 
-        // Baja el puente suavemente hasta llegar a su posición plana
-        while (Quaternion.Angle(transform.rotation, objetivo) > 0.5f)
+        while (Quaternion.Angle(transform.localRotation, objetivo) > 0.5f)
         {
-            transform.rotation = Quaternion.RotateTowards(
-                transform.rotation,
+            transform.localRotation = Quaternion.RotateTowards(
+                transform.localRotation,
                 objetivo,
                 velocidadCaida * Time.deltaTime
             );
             yield return null;
         }
 
-        // Asegura que quede perfectamente plano
-        transform.rotation = objetivo;
+        transform.localRotation = objetivo;
 
-        // Actualiza la posición física del collider antes de hornear
+        // Actualiza los colliders antes de hornear el NavMesh
         Physics.SyncTransforms();
 
-        // Runtime Baking: recalcula el NavMesh para que el enemigo ya vea el puente
         foreach (NavMeshSurface surface in navMeshSurfaces)
         {
             if (surface != null)
